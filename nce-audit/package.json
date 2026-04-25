@@ -1,0 +1,29 @@
+{
+  "name": "nce-audit",
+  "version": "1.0.0",
+  "description": "NCE Work Order Audit System — backend utilities (OCR, future ELMS automation)",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "setup": "npm install && npx playwright install chromium",
+    "load:data": "node scripts/loadData.js",
+    "download": "node scripts/downloadAttachments.js",
+    "ocr:test": "node scripts/testOCR.js",
+    "playwright:install": "playwright install",
+    "report:af14b": "python scripts/af14b_maintenance_report.py",
+    "report:fleet": "python scripts/fleet_maintenance_report.py",
+    "brief:html": "python scripts/build_fleet_brief_html.py",
+    "brief:html:all": "python scripts/fleet_maintenance_report.py && python scripts/build_all_fleet_brief_html.py"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@google-cloud/vision": "^5.3.5",
+    "csv-parser": "^3.2.0",
+    "dotenv": "^17.4.1",
+    "exceljs": "^4.4.0",
+    "fs-extra": "^11.3.4",
+    "playwright": "^1.59.1"
+  }
+}

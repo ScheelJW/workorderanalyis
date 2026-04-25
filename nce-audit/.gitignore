@@ -1,0 +1,12 @@
+node_modules/
+.env
+downloads/*
+!downloads/.gitkeep
+*.log
+.DS_Store
+
+# Playwright persistent ELMS profile (cookies / session)
+.playwright-elms-profile/
+
+# Playwright traces (ELMS_PLAYWRIGHT_TRACE=1)
+data/playwright-traces/

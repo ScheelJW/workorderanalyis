@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AF14B Fleet Maintenance Summary</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --card: #1a2332;
+      --border: #2d3a4f;
+      --text: #e8eef7;
+      --muted: #8b9cb3;
+      --accent: #e85d4c;
+      --accent2: #3d9cf5;
+      --good: #4ade80;
+      --warn: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      font-size: 16px;
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 2rem;
+      margin-bottom: 2rem;
+    }
+    .eyebrow {
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 0.72rem;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-size: clamp(1.75rem, 4vw, 2.35rem);
+      font-weight: 700;
+      margin: 0 0 0.75rem;
+      line-height: 1.2;
+    }
+    .sub {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 42em;
+    }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 1rem;
+      margin: 2rem 0;
+    }
+    .hero-stat {
+      background: linear-gradient(145deg, var(--card), #152030);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.15rem 1.25rem;
+      text-align: center;
+    }
+    .hero-stat .val {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--accent2);
+      line-height: 1.1;
+    }
+    .hero-stat .val.money { color: var(--accent); }
+    .hero-stat .lbl { font-size: 0.78rem; color: var(--muted); margin-top: 0.35rem; text-transform: uppercase; letter-spacing: 0.06em; }
+    .pitch {
+      background: var(--card);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 12px 12px 0;
+      padding: 1.5rem 1.75rem;
+      margin: 2rem 0;
+      font-size: 1.08rem;
+    }
+    .pitch strong { color: #fff; }
+    h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin: 2.5rem 0 1rem;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    h2::before {
+      content: "";
+      width: 4px;
+      height: 1.1em;
+      background: var(--accent2);
+      border-radius: 2px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      margin: 1rem 0 2rem;
+      background: var(--card);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    th {
+      text-align: left;
+      padding: 0.85rem 1rem;
+      background: #243044;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.68rem;
+      letter-spacing: 0.07em;
+    }
+    td {
+      padding: 0.75rem 1rem;
+      border-top: 1px solid var(--border);
+    }
+    tr:hover td { background: rgba(61, 156, 245, 0.06); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .mono { font-family: ui-monospace, Consolas, monospace; font-size: 0.88em; }
+    .strong { font-weight: 700; color: #fff; }
+    .warn { color: var(--warn); font-weight: 600; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+    @media (max-width: 800px) { .grid-2 { grid-template-columns: 1fr; } }
+    footer {
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    ul.lead { margin: 1rem 0; padding-left: 1.2rem; }
+    ul.lead li { margin: 0.5rem 0; }
+    .asset-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.75rem;
+      flex-wrap: wrap;
+    }
+    .asset-bar label {
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .asset-bar select {
+      min-width: 16rem;
+      max-width: 100%;
+      padding: 0.55rem 2rem 0.55rem 0.85rem;
+      font-size: 0.95rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .asset-bar select:focus {
+      outline: 2px solid var(--accent2);
+      outline-offset: 2px;
+    }
+    .asset-bar input[type="text"] {
+      min-width: 12rem;
+      max-width: 22rem;
+      flex: 1;
+      padding: 0.55rem 0.85rem;
+      font-size: 0.95rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+    }
+    .asset-bar input[type="text"]:focus {
+      outline: 2px solid var(--accent2);
+      outline-offset: 2px;
+    }
+    .asset-bar button {
+      padding: 0.55rem 1rem;
+      font-size: 0.9rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #243044;
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .asset-bar button:hover { background: #2d3d54; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="asset-bar">
+      <label for="lin-filter">LIN/TAMCN</label>
+      <select id="lin-filter" autocomplete="off" title="Filter vehicle table and search by LIN/TAMCN from work orders">
+        <option value="">All LIN/TAMCN</option>
+      </select>
+      <label for="asset-search">Vehicle</label>
+      <input type="text" id="asset-search" list="asset-datalist" placeholder="Type to search ID or LIN/TAMCN…" autocomplete="off" />
+      <datalist id="asset-datalist"></datalist>
+      <button type="button" id="fleet-btn">Entire fleet</button>
+    </div>
+    <div id="view-fleet">
+    <header>
+      <div class="eyebrow">Fleet maintenance summary</div>
+      <h1>AF14B fleet maintenance summary</h1>
+      <p class="sub"><strong>19 vehicles</strong> in scope. Figures below summarize recorded maintenance cost, visit counts, open time, and reported mileage for the same period as the underlying data.</p>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="val money">$186,971.28</div><div class="lbl">Total maintenance (review period)</div></div>
+        <div class="hero-stat"><div class="val">294</div><div class="lbl">Maintenance visits</div></div>
+        <div class="hero-stat"><div class="val">19</div><div class="lbl">Vehicles</div></div>
+        <div class="hero-stat"><div class="val">54%</div><div class="lbl">Share that is parts / material</div></div>
+        <div class="hero-stat"><div class="val">4.4</div><div class="lbl">Avg visits / truck / year</div></div>
+        <div class="hero-stat"><div class="val">1,655</div><div class="lbl">Avg miles / month (fleet)</div></div>
+      </div>
+    </header>
+
+    <div class="pitch">
+      <p><strong>294 maintenance visits</strong> with <strong>1,684 logged repair tasks</strong> in total. Parts and materials: <strong>$100,058.45</strong> (54% of total cost). Labor: <strong>$86,912.83</strong>. Average cost per visit: <strong>$635.96</strong>. Fleet average: <strong>4.4</strong> visits per truck per year.</p>
+    </div>
+
+    <h2>Operating profile</h2>
+    <ul class="lead">
+      <li><strong>Visit frequency:</strong> Fleet average <strong>4.4</strong> shop visits per truck per year (~<strong>one per quarter</strong> at the fleet average).</li>
+      <li><strong>Days open:</strong> Mean <strong>32</strong> days open per visit; median across trucks <strong>22</strong> days. Some units are above the median.</li>
+      <li><strong>Tasks per visit:</strong> Average <strong>5.7</strong> repair tasks logged per visit.</li>
+      <li><strong>Reported usage:</strong> Fleet average <strong>1,655</strong> miles per month (~<strong>19,858</strong> miles per year).</li>
+    </ul>
+
+    <h2>Fleet snapshot</h2>
+    <table>
+      <thead><tr><th>Metric</th><th class="num">Value</th></tr></thead>
+      <tbody>
+        <tr><td>Total maintenance cost</td><td class="num strong">$186,971.28</td></tr>
+        <tr><td>Labor</td><td class="num">$86,912.83</td></tr>
+        <tr><td>Parts &amp; materials</td><td class="num">$100,058.45</td></tr>
+        <tr><td>Average cost per vehicle (review period)</td><td class="num">$9,840.59</td></tr>
+        <tr><td>Average cost per maintenance visit</td><td class="num">$635.96</td></tr>
+        <tr><td>Repair tasks logged (all visits combined)</td><td class="num">1,684</td></tr>
+        <tr><td>Average visits per calendar quarter (fleet)</td><td class="num">1.01</td></tr>
+        <tr><td>Average days open per visit (opened to closed)</td><td class="num">32.4</td></tr>
+        <tr><td>Average days between visits (vehicles with multiple visits)</td><td class="num">97.3</td></tr>
+        <tr><td>Combined “days open” (all visits; may overlap in calendar)</td><td class="num">9,405</td></tr>
+        <tr><td>Average miles per month (from mileage reporting)</td><td class="num">1,655</td></tr>
+        <tr><td>Median miles per month</td><td class="num">1,636</td></tr>
+      </tbody>
+    </table>
+
+    <div class="grid-2">
+      <div>
+        <h2>Highest spenders</h2>
+        <table>
+          <thead><tr><th class="num">#</th><th>Vehicle</th><th class="num">Visits</th><th class="num">Total cost</th><th class="num">Miles/mo</th><th class="num">Avg days open</th></tr></thead>
+          <tbody><tr><td class="num">1</td><td class="mono">AF14B00291</td>
+                    <td class="num">19</td>
+                    <td class="num strong">$19,294.05</td>
+                    <td class="num">1902</td>
+                    <td class="num warn">20.2</td></tr>
+<tr><td class="num">2</td><td class="mono">AF14B00284</td>
+                    <td class="num">15</td>
+                    <td class="num strong">$15,959.79</td>
+                    <td class="num">1504</td>
+                    <td class="num warn">26.9</td></tr>
+<tr><td class="num">3</td><td class="mono">AF14B00294</td>
+                    <td class="num">15</td>
+                    <td class="num strong">$13,179.16</td>
+                    <td class="num">1462</td>
+                    <td class="num warn">21.9</td></tr>
+<tr><td class="num">4</td><td class="mono">AF14B00286</td>
+                    <td class="num">17</td>
+                    <td class="num strong">$12,875.15</td>
+                    <td class="num">1100</td>
+                    <td class="num warn">30.5</td></tr>
+<tr><td class="num">5</td><td class="mono">AF14B00289</td>
+                    <td class="num">14</td>
+                    <td class="num strong">$12,100.00</td>
+                    <td class="num">1302</td>
+                    <td class="num warn">32.7</td></tr>
+<tr><td class="num">6</td><td class="mono">AF14B00295</td>
+                    <td class="num">13</td>
+                    <td class="num strong">$11,298.63</td>
+                    <td class="num">1948</td>
+                    <td class="num warn">109.0</td></tr></tbody>
+        </table>
+      </div>
+      <div>
+        <h2>Highest visit intensity</h2>
+        <table>
+          <thead><tr><th class="num">#</th><th>Vehicle</th><th class="num">Visits/qtr</th><th class="num">Visits</th><th class="num">Avg days open</th><th class="num">Total cost</th></tr></thead>
+          <tbody><tr><td class="num">1</td><td class="mono">AF14B00297</td>
+                    <td class="num warn">1.4</td>
+                    <td class="num">21</td>
+                    <td class="num">73.6</td>
+                    <td class="num">$6,594.73</td></tr>
+<tr><td class="num">2</td><td class="mono">AF14B00290</td>
+                    <td class="num warn">1.3</td>
+                    <td class="num">21</td>
+                    <td class="num">36.6</td>
+                    <td class="num">$8,901.57</td></tr>
+<tr><td class="num">3</td><td class="mono">AF14B00303</td>
+                    <td class="num warn">1.3</td>
+                    <td class="num">20</td>
+                    <td class="num">28.4</td>
+                    <td class="num">$7,792.16</td></tr>
+<tr><td class="num">4</td><td class="mono">AF14B00287</td>
+                    <td class="num warn">1.3</td>
+                    <td class="num">21</td>
+                    <td class="num">21.6</td>
+                    <td class="num">$6,396.32</td></tr>
+<tr><td class="num">5</td><td class="mono">AF14B00291</td>
+                    <td class="num warn">1.2</td>
+                    <td class="num">19</td>
+                    <td class="num">20.2</td>
+                    <td class="num">$19,294.05</td></tr>
+<tr><td class="num">6</td><td class="mono">AF14B00294</td>
+                    <td class="num warn">1.2</td>
+                    <td class="num">15</td>
+                    <td class="num">21.9</td>
+                    <td class="num">$13,179.16</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <h2>Vehicle detail</h2>
+    <table>
+      <thead><tr><th>Vehicle</th><th>LIN/TAMCN</th><th class="num">Visits</th><th class="num">Total</th><th class="num">Parts</th><th class="num">Labor</th>
+      <th class="num">Miles/mo</th><th class="num">Miles/yr</th><th class="num">Visits/yr</th><th class="num">Avg days open</th><th class="num">Visits/qtr</th></tr></thead>
+      <tbody id="vehicle-detail-tbody"><tr data-lin-tamcn=""><td class="mono">AF14B00284</td><td class="mono">—</td><td class="num">15</td>
+            <td class="num strong">$15,959.79</td>
+            <td class="num">$7,658.56</td>
+            <td class="num">$8,301.23</td>
+            <td class="num">1504</td>
+            <td class="num">18045</td>
+            <td class="num">4</td>
+            <td class="num">26.9</td>
+            <td class="num">0.9</td></tr><tr data-lin-tamcn=""><td class="mono">AF14B00286</td><td class="mono">—</td><td class="num">17</td>
+            <td class="num strong">$12,875.15</td>
+            <td class="num">$8,237.77</td>
+            <td class="num">$4,637.38</td>
+            <td class="num">1100</td>
+            <td class="num">13204</td>
+            <td class="num">5</td>
+            <td class="num">30.5</td>
+            <td class="num">1.1</td></tr><tr data-lin-tamcn=""><td class="mono">AF14B00287</td><td class="mono">—</td><td class="num">21</td>
+            <td class="num strong">$6,396.32</td>
+            <td class="num">$2,804.87</td>
+            <td class="num">$3,591.45</td>
+            <td class="num">1326</td>
+            <td class="num">15911</td>
+            <td class="num">6</td>
+            <td class="num">21.6</td>
+            <td class="num">1.3</td></tr><tr data-lin-tamcn=""><td class="mono">AF14B00288</td><td class="mono">—</td><td class="num">17</td>
+            <td class="num strong">$8,697.83</td>
+            <td class="num">$3,462.29</td>
+            <td class="num">$5,235.54</td>
+            <td class="num">1792</td>
+            <td class="num">21501</td>
+            <td class="num">5</td>
+            <td class="num">9.3</td>
+            <td class="num">1.1</td></tr><tr data-lin-tamcn=""><td class="mono">AF14B00289</td><td class="mono">—</td><td class="num">14</td>
+            <td class="num strong">$12,100.00</td>
+            <td class="num">$7,159.38</td>
+            <td class="num">$4,940.62</td>
+            <td class="num">1302</td>
+            <td class="num">15627</td>
+            <td class="num">4</td>
+            <td class="num">32.7</td>
+            <td class="num">0.9</td></tr><tr data-lin-tamcn=""><td class="mono">AF14B00290</td><td class="mono">—</td><td class="num">21</td>
+            <td class="num strong">$8,901.57</td>
+            <td class="num">$4,513.14</td>
+            <td class="num">$4,388.43</td>
+            <td class="num">1552</td>
+            <td class="num">18626</td>
+            <td class="num">6</td>
+            <td class="num">36.6</td>
+            <td class="num">1.3</td></tr><tr data-lin-tamcn=""><td class="mono">AF14B00291</td><td class="mono">—</td><td class="num">19</td>
+            <td class="num strong">$19,294.05</td>
+            <td class="num">$12,644.69</td>
+            <td class="num">$6,649.36</td>
+            <td class="num">1902</td>
+            <td class="num">22820</td>
+            <td class="num">5</td>
+            <td class="num">20.2</td>
+            <td class="num">1.2</td></tr><tr data-lin-tamcn=""><td class="mono">AF14B00292</td><td class="mono">—</td><td class="num">15</td>
+            <td class="num strong">$10,400.45</td>
+            <td class="num">$4,718.67</td>
+            <td class="num">$5,681.78</td>
+            <td class="num">1800</td>
+            <td class="num">21596</td>
+            <td class="num">4</td>
+            <td class="num">21.0</td>
+            <td class="num">0.9</td></tr><tr data-lin-tamcn=""><td class="mono">AF14B00293</td><td class="mono">—</td><td class="num">10</td>
+            <td class="num strong">$7,597.58</td>
+            <td class="num">$3,569.77</td>
+            <td class="num">$4,027.81</td>
+            <td class="num">1407</td>
+            <td class="num">16881</td>
+            <td class="num">3</td>
+            <td class="num">20.7</td>
+            <td class="num">0.7</td></tr><tr data-lin-tamcn=""><td class="mono">AF14B00294</td><td class="mono">—</td><td class="num">15</td>
+            <td class="num strong">$13,179.16</td>
+            <td class="num">$9,257.04</td>
+            <td class="num">$3,922.12</td>
+            <td class="num">1462</td>
+            <td class="num">17541</td>
+            <td class="num">5</td>
+            <td class="num">21.9</td>
+            <td class="num">1.2</td></tr><tr data-lin-tamcn=""><td class="mono">AF14B00295</td><td class="mono">—</td><td class="num">13</td>
+            <td class="num strong">$11,298.63</td>
+            <td class="num">$6,857.46</td>
+            <td class="num">$4,441.17</td>
+            <td class="num">1948</td>
+            <td class="num">23372</td>
+            <td class="num">3</td>
+            <td class="num">109.0</td>
+            <td class="num">0.8</td></tr><tr data-lin-tamcn=""><td class="mono">AF14B00296</td><td class="mono">—</td><td class="num">16</td>
+            <td class="num strong">$8,242.30</td>
+            <td class="num">$4,518.12</td>
+            <td class="num">$3,724.18</td>
+            <td class="num">1958</td>
+            <td class="num">23498</td>
+            <td class="num">5</td>
+            <td class="num">57.6</td>
+            <td class="num">1.1</td></tr><tr data-lin-tamcn=""><td class="mono">AF14B00297</td><td class="mono">—</td><td class="num">21</td>
+            <td class="num strong">$6,594.73</td>
+            <td class="num">$3,221.41</td>
+            <td class="num">$3,373.32</td>
+            <td class="num">1960</td>
+            <td class="num">23523</td>
+            <td class="num">6</td>
+            <td class="num">73.6</td>
+            <td class="num">1.4</td></tr><tr data-lin-tamcn=""><td class="mono">AF14B00298</td><td class="mono">—</td><td class="num">12</td>
+            <td class="num strong">$8,038.84</td>
+            <td class="num">$4,116.99</td>
+            <td class="num">$3,921.85</td>
+            <td class="num">1261</td>
+            <td class="num">15133</td>
+            <td class="num">3</td>
+            <td class="num">22.5</td>
+            <td class="num">0.8</td></tr><tr data-lin-tamcn=""><td class="mono">AF14B00299</td><td class="mono">—</td><td class="num">12</td>
+            <td class="num strong">$5,818.81</td>
+            <td class="num">$2,040.59</td>
+            <td class="num">$3,778.22</td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td class="num">4</td>
+            <td class="num">14.0</td>
+            <td class="num">0.9</td></tr><tr data-lin-tamcn=""><td class="mono">AF14B00300</td><td class="mono">—</td><td class="num">11</td>
+            <td class="num strong">$9,684.32</td>
+            <td class="num">$5,968.31</td>
+            <td class="num">$3,716.01</td>
+            <td class="num">2171</td>
+            <td class="num">26057</td>
+            <td class="num">3</td>
+            <td class="num">38.9</td>
+            <td class="num">0.7</td></tr><tr data-lin-tamcn=""><td class="mono">AF14B00301</td><td class="mono">—</td><td class="num">15</td>
+            <td class="num strong">$7,465.12</td>
+            <td class="num">$2,719.17</td>
+            <td class="num">$4,745.95</td>
+            <td class="num">2070</td>
+            <td class="num">24841</td>
+            <td class="num">4</td>
+            <td class="num">14.3</td>
+            <td class="num">0.9</td></tr><tr data-lin-tamcn=""><td class="mono">AF14B00302</td><td class="mono">—</td><td class="num">10</td>
+            <td class="num strong">$6,634.47</td>
+            <td class="num">$3,246.54</td>
+            <td class="num">$3,387.93</td>
+            <td class="num">1610</td>
+            <td class="num">19322</td>
+            <td class="num">3</td>
+            <td class="num">16.8</td>
+            <td class="num">0.7</td></tr><tr data-lin-tamcn=""><td class="mono">AF14B00303</td><td class="mono">—</td><td class="num">20</td>
+            <td class="num strong">$7,792.16</td>
+            <td class="num">$3,343.68</td>
+            <td class="num">$4,448.48</td>
+            <td class="num">1663</td>
+            <td class="num">19953</td>
+            <td class="num">5</td>
+            <td class="num">28.4</td>
+            <td class="num">1.3</td></tr></tbody>
+    </table>
+
+    </div>
+
+    <div id="view-asset" hidden>
+    <header>
+      <div class="eyebrow">Single vehicle</div>
+      <h1 id="asset-title"></h1>
+      <p class="sub" id="asset-sub"></p>
+      <div class="hero-stats" id="asset-hero-stats"></div>
+    </header>
+    <div class="pitch" id="asset-pitch"></div>
+    <h2>Operating profile</h2>
+    <ul class="lead" id="asset-profile"></ul>
+    <h2>Vehicle snapshot</h2>
+    <table>
+      <thead><tr><th>Metric</th><th class="num">Value</th></tr></thead>
+      <tbody id="asset-snapshot-tbody"></tbody>
+    </table>
+    <h2>Vehicle detail</h2>
+    <table>
+      <thead><tr><th>Vehicle</th><th>LIN/TAMCN</th><th class="num">Visits</th><th class="num">Total</th><th class="num">Parts</th><th class="num">Labor</th>
+      <th class="num">Miles/mo</th><th class="num">Miles/yr</th><th class="num">Visits/yr</th><th class="num">Avg days open</th><th class="num">Visits/qtr</th></tr></thead>
+      <tbody id="asset-detail-tbody"></tbody>
+    </table>
+    </div>
+
+    <footer>
+      Prepared <strong>12 Apr 2026</strong>.&nbsp; Scope: <strong>19 AF14B vehicles</strong>; cancelled maintenance excluded; exclusions per agreed scope.
+    </footer>
+  </div>
+  <script>
+ window.__BRIEF__ = {"vehicles": [{"id": "AF14B00284", "visits": 15, "tasks": 114, "total": 15959.79, "labor": 8301.23, "parts": 7658.56, "partsPct": 48.0, "costPerVisit": 1063.986, "visitsPerYear": 4.0, "avgDaysOpen": 26.9, "medianDaysOpen": 14.0, "tasksPerVisit": 7.6, "visitsPerQuarter": 0.9, "milesMo": 1504.0, "milesYr": 18045.0, "shopDaysSum": 377, "avgDaysBetween": 101.5, "linTamcn": ""}, {"id": "AF14B00286", "visits": 17, "tasks": 98, "total": 12875.15, "labor": 4637.38, "parts": 8237.77, "partsPct": 64.0, "costPerVisit": 757.3617647058824, "visitsPerYear": 5.0, "avgDaysOpen": 30.5, "medianDaysOpen": 13.0, "tasksPerVisit": 5.764705882352941, "visitsPerQuarter": 1.1, "milesMo": 1100.0, "milesYr": 13204.0, "shopDaysSum": 519, "avgDaysBetween": 85.0, "linTamcn": ""}, {"id": "AF14B00287", "visits": 21, "tasks": 93, "total": 6396.32, "labor": 3591.45, "parts": 2804.87, "partsPct": 43.9, "costPerVisit": 304.58666666666664, "visitsPerYear": 6.0, "avgDaysOpen": 21.6, "medianDaysOpen": 19.0, "tasksPerVisit": 4.428571428571429, "visitsPerQuarter": 1.3, "milesMo": 1326.0, "milesYr": 15911.0, "shopDaysSum": 453, "avgDaysBetween": 68.9, "linTamcn": ""}, {"id": "AF14B00288", "visits": 17, "tasks": 78, "total": 8697.83, "labor": 5235.54, "parts": 3462.29, "partsPct": 39.8, "costPerVisit": 511.6370588235294, "visitsPerYear": 5.0, "avgDaysOpen": 9.3, "medianDaysOpen": 0.0, "tasksPerVisit": 4.588235294117647, "visitsPerQuarter": 1.1, "milesMo": 1792.0, "milesYr": 21501.0, "shopDaysSum": 158, "avgDaysBetween": 81.0, "linTamcn": ""}, {"id": "AF14B00289", "visits": 14, "tasks": 91, "total": 12100.0, "labor": 4940.62, "parts": 7159.38, "partsPct": 59.2, "costPerVisit": 864.2857142857143, "visitsPerYear": 4.0, "avgDaysOpen": 32.7, "medianDaysOpen": 14.0, "tasksPerVisit": 6.5, "visitsPerQuarter": 0.9, "milesMo": 1302.0, "milesYr": 15627.0, "shopDaysSum": 425, "avgDaysBetween": 104.2, "linTamcn": ""}, {"id": "AF14B00290", "visits": 21, "tasks": 102, "total": 8901.57, "labor": 4388.43, "parts": 4513.14, "partsPct": 50.7, "costPerVisit": 423.8842857142857, "visitsPerYear": 6.0, "avgDaysOpen": 36.6, "medianDaysOpen": 11.5, "tasksPerVisit": 4.857142857142857, "visitsPerQuarter": 1.3, "milesMo": 1552.0, "milesYr": 18626.0, "shopDaysSum": 731, "avgDaysBetween": 67.8, "linTamcn": ""}, {"id": "AF14B00291", "visits": 19, "tasks": 107, "total": 19294.05, "labor": 6649.36, "parts": 12644.69, "partsPct": 65.5, "costPerVisit": 1015.4763157894737, "visitsPerYear": 5.0, "avgDaysOpen": 20.2, "medianDaysOpen": 12.0, "tasksPerVisit": 5.631578947368421, "visitsPerQuarter": 1.2, "milesMo": 1902.0, "milesYr": 22820.0, "shopDaysSum": 384, "avgDaysBetween": 77.8, "linTamcn": ""}, {"id": "AF14B00292", "visits": 15, "tasks": 99, "total": 10400.45, "labor": 5681.78, "parts": 4718.67, "partsPct": 45.4, "costPerVisit": 693.3633333333333, "visitsPerYear": 4.0, "avgDaysOpen": 21.0, "medianDaysOpen": 6.0, "tasksPerVisit": 6.6, "visitsPerQuarter": 0.9, "milesMo": 1800.0, "milesYr": 21596.0, "shopDaysSum": 315, "avgDaysBetween": 100.8, "linTamcn": ""}, {"id": "AF14B00293", "visits": 10, "tasks": 79, "total": 7597.58, "labor": 4027.81, "parts": 3569.77, "partsPct": 47.0, "costPerVisit": 759.758, "visitsPerYear": 3.0, "avgDaysOpen": 20.7, "medianDaysOpen": 20.0, "tasksPerVisit": 7.9, "visitsPerQuarter": 0.7, "milesMo": 1407.0, "milesYr": 16881.0, "shopDaysSum": 186, "avgDaysBetween": 139.9, "linTamcn": ""}, {"id": "AF14B00294", "visits": 15, "tasks": 88, "total": 13179.16, "labor": 3922.12, "parts": 9257.04, "partsPct": 70.2, "costPerVisit": 878.6106666666667, "visitsPerYear": 5.0, "avgDaysOpen": 21.9, "medianDaysOpen": 11.5, "tasksPerVisit": 5.866666666666666, "visitsPerQuarter": 1.2, "milesMo": 1462.0, "milesYr": 17541.0, "shopDaysSum": 306, "avgDaysBetween": 83.9, "linTamcn": ""}, {"id": "AF14B00295", "visits": 13, "tasks": 82, "total": 11298.63, "labor": 4441.17, "parts": 6857.46, "partsPct": 60.7, "costPerVisit": 869.1253846153845, "visitsPerYear": 3.0, "avgDaysOpen": 109.0, "medianDaysOpen": 22.0, "tasksPerVisit": 6.3076923076923075, "visitsPerQuarter": 0.8, "milesMo": 1948.0, "milesYr": 23372.0, "shopDaysSum": 1417, "avgDaysBetween": 119.9, "linTamcn": ""}, {"id": "AF14B00296", "visits": 16, "tasks": 82, "total": 8242.3, "labor": 3724.18, "parts": 4518.12, "partsPct": 54.8, "costPerVisit": 515.14375, "visitsPerYear": 5.0, "avgDaysOpen": 57.6, "medianDaysOpen": 20.0, "tasksPerVisit": 5.125, "visitsPerQuarter": 1.1, "milesMo": 1958.0, "milesYr": 23498.0, "shopDaysSum": 864, "avgDaysBetween": 84.5, "linTamcn": ""}, {"id": "AF14B00297", "visits": 21, "tasks": 103, "total": 6594.73, "labor": 3373.32, "parts": 3221.41, "partsPct": 48.8, "costPerVisit": 314.03476190476187, "visitsPerYear": 6.0, "avgDaysOpen": 73.6, "medianDaysOpen": 11.0, "tasksPerVisit": 4.904761904761905, "visitsPerQuarter": 1.4, "milesMo": 1960.0, "milesYr": 23523.0, "shopDaysSum": 1471, "avgDaysBetween": 64.1, "linTamcn": ""}, {"id": "AF14B00298", "visits": 12, "tasks": 80, "total": 8038.84, "labor": 3921.85, "parts": 4116.99, "partsPct": 51.2, "costPerVisit": 669.9033333333333, "visitsPerYear": 3.0, "avgDaysOpen": 22.5, "medianDaysOpen": 7.0, "tasksPerVisit": 6.666666666666667, "visitsPerQuarter": 0.8, "milesMo": 1261.0, "milesYr": 15133.0, "shopDaysSum": 270, "avgDaysBetween": 123.5, "linTamcn": ""}, {"id": "AF14B00299", "visits": 12, "tasks": 70, "total": 5818.81, "labor": 3778.22, "parts": 2040.59, "partsPct": 35.1, "costPerVisit": 484.90083333333337, "visitsPerYear": 4.0, "avgDaysOpen": 14.0, "medianDaysOpen": 11.5, "tasksPerVisit": 5.833333333333333, "visitsPerQuarter": 0.9, "milesMo": null, "milesYr": null, "shopDaysSum": 168, "avgDaysBetween": 109.5, "linTamcn": ""}, {"id": "AF14B00300", "visits": 11, "tasks": 68, "total": 9684.32, "labor": 3716.01, "parts": 5968.31, "partsPct": 61.6, "costPerVisit": 880.3927272727273, "visitsPerYear": 3.0, "avgDaysOpen": 38.9, "medianDaysOpen": 22.0, "tasksPerVisit": 6.181818181818182, "visitsPerQuarter": 0.7, "milesMo": 2171.0, "milesYr": 26057.0, "shopDaysSum": 428, "avgDaysBetween": 132.2, "linTamcn": ""}, {"id": "AF14B00301", "visits": 15, "tasks": 86, "total": 7465.12, "labor": 4745.95, "parts": 2719.17, "partsPct": 36.4, "costPerVisit": 497.67466666666667, "visitsPerYear": 4.0, "avgDaysOpen": 14.3, "medianDaysOpen": 9.0, "tasksPerVisit": 5.733333333333333, "visitsPerQuarter": 0.9, "milesMo": 2070.0, "milesYr": 24841.0, "shopDaysSum": 215, "avgDaysBetween": 96.0, "linTamcn": ""}, {"id": "AF14B00302", "visits": 10, "tasks": 72, "total": 6634.47, "labor": 3387.93, "parts": 3246.54, "partsPct": 48.9, "costPerVisit": 663.447, "visitsPerYear": 3.0, "avgDaysOpen": 16.8, "medianDaysOpen": 9.0, "tasksPerVisit": 7.2, "visitsPerQuarter": 0.7, "milesMo": 1610.0, "milesYr": 19322.0, "shopDaysSum": 151, "avgDaysBetween": 136.0, "linTamcn": ""}, {"id": "AF14B00303", "visits": 20, "tasks": 92, "total": 7792.16, "labor": 4448.48, "parts": 3343.68, "partsPct": 42.9, "costPerVisit": 389.608, "visitsPerYear": 5.0, "avgDaysOpen": 28.4, "medianDaysOpen": 22.0, "tasksPerVisit": 4.6, "visitsPerQuarter": 1.3, "milesMo": 1663.0, "milesYr": 19953.0, "shopDaysSum": 567, "avgDaysBetween": 71.6, "linTamcn": ""}]};
+  (function () {
+    var data = window.__BRIEF__;
+    if (!data || !data.vehicles) return;
+    var linFilter = document.getElementById("lin-filter");
+    var assetSearch = document.getElementById("asset-search");
+    var fleetBtn = document.getElementById("fleet-btn");
+    var datalistEl = document.getElementById("asset-datalist");
+    var fleetEl = document.getElementById("view-fleet");
+    var assetEl = document.getElementById("view-asset");
+    var detailTbody = document.getElementById("vehicle-detail-tbody");
+    if (!linFilter || !assetSearch || !fleetBtn || !datalistEl || !fleetEl || !assetEl || !detailTbody) return;
+
+    function getLinSel() { return (linFilter.value || "").trim(); }
+    function getFiltered() {
+      var sel = getLinSel();
+      if (!sel) return data.vehicles;
+      return data.vehicles.filter(function (v) { return (v.linTamcn || "") === sel; });
+    }
+    function fillDatalist(fv) {
+      datalistEl.innerHTML = "";
+      fv.forEach(function (v) {
+        var o = document.createElement("option");
+        o.value = v.id;
+        if (v.linTamcn) o.label = v.linTamcn;
+        datalistEl.appendChild(o);
+      });
+    }
+    function filterDetailRows() {
+      var sel = getLinSel();
+      var rows = detailTbody.querySelectorAll("tr");
+      for (var i = 0; i < rows.length; i++) {
+        var tr = rows[i];
+        var l = tr.getAttribute("data-lin-tamcn") || "";
+        tr.hidden = !!(sel && l !== sel);
+      }
+    }
+    function findVehicleByInput(raw) {
+      var q = raw.trim();
+      if (!q) return null;
+      var i, fv = getFiltered();
+      for (i = 0; i < data.vehicles.length; i++) {
+        if (data.vehicles[i].id === q) return data.vehicles[i];
+      }
+      var ql = q.toLowerCase();
+      for (i = 0; i < fv.length; i++) {
+        if (fv[i].id.toLowerCase() === ql) return fv[i];
+        if ((fv[i].linTamcn || "").toLowerCase() === ql) return fv[i];
+      }
+      for (i = 0; i < fv.length; i++) {
+        if (fv[i].id.toLowerCase().indexOf(ql) !== -1) return fv[i];
+        if ((fv[i].linTamcn || "").toLowerCase().indexOf(ql) !== -1) return fv[i];
+      }
+      return null;
+    }
+
+    function fmtMoney(n) {
+      if (n == null || n === "") return "—";
+      return "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function fmtInt(n) {
+      if (n == null) return "—";
+      return String(Math.round(Number(n)));
+    }
+    function fmtNum(n, d) {
+      if (n == null) return "—";
+      return Number(n).toFixed(d);
+    }
+
+    function row(label, value, strong) {
+      var c = strong ? ' class="num strong"' : ' class="num"';
+      return "<tr><td>" + label + "</td><td" + c + ">" + value + "</td></tr>";
+    }
+
+    function renderAsset(id) {
+      var v = null;
+      for (var i = 0; i < data.vehicles.length; i++) {
+        if (data.vehicles[i].id === id) { v = data.vehicles[i]; break; }
+      }
+      if (!v) return;
+
+      document.getElementById("asset-title").textContent = v.id;
+      document.getElementById("asset-sub").innerHTML =
+        "<strong>1 vehicle</strong> (selected). Figures below are for this unit for the same period as the fleet data.";
+
+      var costPer = v.costPerVisit != null ? fmtMoney(v.costPerVisit) : "—";
+      var partsPct = v.partsPct != null ? Math.round(v.partsPct) : "—";
+      var hero = document.getElementById("asset-hero-stats");
+      hero.innerHTML =
+        '<div class="hero-stat"><div class="val money">' + fmtMoney(v.total) + '</div><div class="lbl">Total maintenance (review period)</div></div>' +
+        '<div class="hero-stat"><div class="val">' + v.visits + '</div><div class="lbl">Maintenance visits</div></div>' +
+        '<div class="hero-stat"><div class="val">1</div><div class="lbl">Vehicles</div></div>' +
+        '<div class="hero-stat"><div class="val">' + partsPct + '%</div><div class="lbl">Share that is parts / material</div></div>' +
+        '<div class="hero-stat"><div class="val">' + (v.visitsPerYear != null ? fmtNum(v.visitsPerYear, 1) : "—") + '</div><div class="lbl">Visits / truck / year</div></div>' +
+        '<div class="hero-stat"><div class="val">' + (v.milesMo != null ? Math.round(v.milesMo).toLocaleString("en-US") : "—") + '</div><div class="lbl">Miles / month (reported)</div></div>';
+
+      var vpy = v.visitsPerYear != null ? fmtNum(v.visitsPerYear, 1) : "—";
+      document.getElementById("asset-pitch").innerHTML =
+        "<p><strong>" + v.visits + " maintenance visits</strong> with <strong>" +
+        v.tasks.toLocaleString("en-US") + " logged repair tasks</strong> in total. Parts and materials: <strong>" +
+        fmtMoney(v.parts) + "</strong> (" + partsPct + "% of total cost). Labor: <strong>" +
+        fmtMoney(v.labor) + "</strong>. Average cost per visit: <strong>" + costPer +
+        "</strong>. Visits per year (reported): <strong>" + vpy + "</strong>.</p>";
+
+      var med = v.medianDaysOpen != null ? "; median <strong>" + fmtNum(v.medianDaysOpen, 0) + "</strong> days" : "";
+      document.getElementById("asset-profile").innerHTML =
+        "<li><strong>Visit frequency:</strong> <strong>" + (v.visitsPerYear != null ? fmtNum(v.visitsPerYear, 1) : "—") + "</strong> visits per year (reported).</li>" +
+        "<li><strong>Days open:</strong> Average <strong>" + (v.avgDaysOpen != null ? fmtNum(v.avgDaysOpen, 0) : "—") + "</strong> days open per visit" + med + ".</li>" +
+        "<li><strong>Tasks per visit:</strong> Average <strong>" + fmtNum(v.tasksPerVisit, 1) + "</strong> repair tasks logged per visit.</li>" +
+        "<li><strong>Reported usage:</strong> <strong>" + (v.milesMo != null ? Math.round(v.milesMo).toLocaleString("en-US") : "—") + "</strong> miles per month (~<strong>" +
+        (v.milesYr != null ? Math.round(v.milesYr).toLocaleString("en-US") : "—") + "</strong> miles per year).</li>";
+
+      var linShow = v.linTamcn || "—";
+      document.getElementById("asset-snapshot-tbody").innerHTML =
+        row("LIN / TAMCN", linShow, false) +
+        row("Total maintenance cost", fmtMoney(v.total), true) +
+        row("Labor", fmtMoney(v.labor), false) +
+        row("Parts & materials", fmtMoney(v.parts), false) +
+        row("Parts share of total cost", v.partsPct != null ? fmtNum(v.partsPct, 1) + "%" : "—", false) +
+        row("Average cost per maintenance visit", costPer, false) +
+        row("Repair tasks logged (all visits)", v.tasks.toLocaleString("en-US"), false) +
+        row("Average visits per calendar quarter", v.visitsPerQuarter != null ? fmtNum(v.visitsPerQuarter, 2) : "—", false) +
+        row("Average days open per visit (opened to closed)", v.avgDaysOpen != null ? fmtNum(v.avgDaysOpen, 1) : "—", false) +
+        row("Average days between visits", v.avgDaysBetween != null ? fmtNum(v.avgDaysBetween, 1) : "—", false) +
+        row("Combined “days open” (all visits; may overlap in calendar)", v.shopDaysSum.toLocaleString("en-US"), false) +
+        row("Miles per month (from mileage reporting)", v.milesMo != null ? Math.round(v.milesMo).toLocaleString("en-US") : "—", false) +
+        row("Miles per year (from mileage reporting)", v.milesYr != null ? Math.round(v.milesYr).toLocaleString("en-US") : "—", false) +
+        row("Visits per year (reported)", v.visitsPerYear != null ? fmtNum(v.visitsPerYear, 1) : "—", false);
+
+      var mmo = v.milesMo != null ? Math.round(v.milesMo).toLocaleString("en-US") : "—";
+      var myr = v.milesYr != null ? Math.round(v.milesYr).toLocaleString("en-US") : "—";
+      var vyr = v.visitsPerYear != null ? String(Math.round(v.visitsPerYear)) : "—";
+      var linCell = v.linTamcn ? v.linTamcn : "—";
+      document.getElementById("asset-detail-tbody").innerHTML =
+        '<tr><td class="mono">' + v.id + '</td><td class="mono">' + linCell + '</td><td class="num">' + v.visits + '</td><td class="num strong">' + fmtMoney(v.total) +
+        '</td><td class="num">' + fmtMoney(v.parts) + '</td><td class="num">' + fmtMoney(v.labor) + '</td><td class="num">' + mmo +
+        '</td><td class="num">' + myr + '</td><td class="num">' + vyr + '</td><td class="num">' +
+        (v.avgDaysOpen != null ? fmtNum(v.avgDaysOpen, 1) : "—") + '</td><td class="num">' +
+        (v.visitsPerQuarter != null ? fmtNum(v.visitsPerQuarter, 1) : "—") + '</td></tr>';
+    }
+
+    function setView(mode, id) {
+      if (mode === "fleet") {
+        fleetEl.hidden = false;
+        assetEl.hidden = true;
+      } else {
+        fleetEl.hidden = true;
+        assetEl.hidden = false;
+        renderAsset(id);
+      }
+    }
+
+    linFilter.addEventListener("change", function () {
+      fillDatalist(getFiltered());
+      filterDetailRows();
+      assetSearch.value = "";
+      setView("fleet");
+    });
+    fleetBtn.addEventListener("click", function () {
+      assetSearch.value = "";
+      setView("fleet");
+    });
+    assetSearch.addEventListener("change", function () {
+      var v = findVehicleByInput(assetSearch.value);
+      if (v) {
+        assetSearch.value = v.id;
+        setView("asset", v.id);
+      }
+    });
+
+    fillDatalist(data.vehicles);
+    filterDetailRows();
+  })();
+  </script>
+</body>
+</html>
